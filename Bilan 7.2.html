@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bilan 7.2 - Vollständig & Korrigiert</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --success: #34C759;
+            --error: #FF3B30;
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+            --text: #1C1C1E;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            padding-bottom: 120px; /* Platz für Button unten */
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* Header & Audio */
+        header {
+            background: linear-gradient(135deg, #007AFF 0%, #0055b3 100%);
+            color: white; padding: 25px; border-radius: 20px;
+            text-align: center; margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .sticky-audio {
+            position: sticky; top: 10px; z-index: 999;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 10px; border-radius: 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            text-align: center; margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Sections */
+        .section {
+            background: var(--card); border-radius: 16px;
+            padding: 20px; margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        h2 { margin-top: 0; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 10px; font-size: 1.3em; }
+        
+        /* Badges & Points */
+        .points-box {
+            position: absolute; top: 20px; right: 20px;
+            background: #e9ecef; padding: 5px 12px;
+            border-radius: 20px; font-weight: bold; font-size: 0.85em;
+            color: #495057;
+        }
+        .lang-badge {
+            display: inline-block; padding: 4px 8px; border-radius: 6px;
+            font-size: 0.75em; font-weight: bold; text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .lang-de { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .lang-fr { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* Inputs */
+        .task-block { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #eee; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95em; }
+        
+        input[type="text"], textarea {
+            width: 100%; padding: 12px; border: 2px solid #e9ecef;
+            border-radius: 10px; font-size: 16px; font-family: inherit;
+            box-sizing: border-box; background: #f8f9fa;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); background: #fff; outline: none; }
+
+        /* Multiple Choice */
+        .mc-option {
+            background: white; border: 2px solid #e9ecef;
+            padding: 12px; border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; margin-bottom: 8px;
+        }
+        .mc-option:before {
+            content: ""; width: 20px; height: 20px; border: 2px solid #ccc;
+            border-radius: 50%; margin-right: 12px; display: inline-block;
+        }
+        .mc-option.selected { border-color: var(--primary); background: #f0f7ff; color: var(--primary); font-weight: 600; }
+        .mc-option.selected:before { background: var(--primary); border-color: var(--primary); }
+
+        /* Reading Text */
+        .reading-content {
+            background: #fff8e1; border-left: 4px solid #ffc107;
+            padding: 15px; margin: 15px 0; border-radius: 8px;
+            line-height: 1.5; font-size: 0.95em;
+        }
+
+        /* Drag & Drop */
+        .word-bank {
+            background: #eef2f7; padding: 10px; border-radius: 12px;
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; justify-content: center;
+        }
+        .draggable {
+            background: white; border: 2px solid var(--primary); color: var(--primary);
+            padding: 6px 12px; border-radius: 20px; font-weight: bold; cursor: pointer;
+        }
+        .draggable.active { background: var(--primary); color: white; transform: scale(1.1); }
+        .draggable.used { opacity: 0.4; }
+        .drop-zone {
+            display: inline-block; min-width: 80px; height: 24px;
+            border-bottom: 2px dashed var(--primary); margin: 0 4px;
+            vertical-align: bottom; color: var(--primary); font-weight: bold;
+            text-align: center; cursor: pointer;
+        }
+
+        /* Visual Task D */
+        .visual-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .icon { font-size: 1.2em; width: 30px; text-align: center; }
+
+        /* Feedback Styles */
+        .feedback { display: none; margin-top: 8px; padding: 8px; border-radius: 8px; background: #fff3cd; color: #856404; font-size: 0.9em; }
+        .input-correct { background-color: #d4edda !important; border-color: #c3e6cb !important; }
+        .input-wrong { background-color: #f8d7da !important; border-color: #f5c6cb !important; }
+
+        /* Fixed Footer Button */
+        .check-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: white; padding: 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            text-align: center; z-index: 1000;
+        }
+        .check-btn {
+            background: var(--success); color: white; border: none;
+            padding: 15px 60px; border-radius: 30px; font-size: 1.2em;
+            font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Bilan Grundanspruch</h1>
+        <p style="margin:0; opacity:0.8;">Unité 7.2</p>
+    </header>
+
+    <div class="sticky-audio">
+        <audio controls style="width: 100%; max-width: 500px;">
+            <source src="https://cz42.objects.nineapis.ch/002-assets/cabinet/2019/08/dis_donc_7_Bilan_7_2_G_Cest_mon_ami_modere.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <div class="section">
+        <div class="points-box">Punkte: <span id="p-a">0</span>/12</div>
+        <h2>A. C'est mon ami/e (Hören)</h2>
+        <div class="lang-badge lang-de">🇩🇪 Deutsch</div>
+        
+        <div class="task-block">
+            <p><strong>1. Kreuze an (1 Pkt pro Kreuz):</strong></p>
+            <label>a) Wie ist Claire?</label>
+            <div id="a1a">
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">witzig</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">intelligent</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">treu</div>
+            </div>
+
+            <label>b) Was macht Claire?</label>
+            <div id="a1b">
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Hilft bei Hausaufgaben</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">Hört zu bei Problemen</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Hilft Kleider finden</div>
+            </div>
+
+            <label>c) Sport?</label>
+            <div id="a1c">
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Spielt gern Tennis</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Mag keinen Sport</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">Macht Sport der Gesundheit zuliebe</div>
+            </div>
+
+            <label>d) Freizeit?</label>
+            <div id="a1d">
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Computer spielen</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="false">Instrument spielen</div>
+                <div class="mc-option" onclick="this.classList.toggle('selected')" data-ans="true">Filme schauen</div>
+            </div>
+        </div>
+
+        <div class="task-block">
+            <p><strong>2. Fragen (2 Pkt pro Antwort):</strong></p>
+            <label>e) Wieso lachen sie viel?</label>
+            <textarea id="a2e" data-k="humor,witze,lachen"></textarea>
+            <div class="feedback">Lösung: Weil sie Humor haben / Witze machen.</div>
+
+            <label>f) Was machen sie in der Stadt (2 Dinge)?</label>
+            <textarea id="a2f" data-k="shopping,kaufen,trinken,cafe,kino"></textarea>
+            <div class="feedback">Lösung: Shopping/Einkaufen und etwas trinken (Café).</div>
+
+            <label>g) Worüber reden sie?</label>
+            <textarea id="a2g" data-k="probleme,jungs,schule"></textarea>
+            <div class="feedback">Lösung: Probleme, Jungs, Schule.</div>
+
+            <label>h) Amélies Hobby & wie oft?</label>
+            <textarea id="a2h" data-k="geige,violine,3,woche"></textarea>
+            <div class="feedback">Lösung: Geige, 3 Mal pro Woche.</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="points-box">Punkte: <span id="p-b">0</span>/12</div>
+        <h2>B. Les points communs (Lesen)</h2>
+        <div class="reading-content">
+            Mon meilleur copain s'appelle Thierry... humour... rigolons... sport... tennis... foot... piscine... cinéma... films d'action... Thierry cuisine (tarte)... Moi tranquille, Thierry drôle... Moi généreux, Thierry égoïste.
+        </div>
+        <div class="lang-badge lang-de">🇩🇪 Deutsch</div>
+
+        <label>7 Gemeinsamkeiten (je 1 Pkt):</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <input type="text" class="b-comm" placeholder="1."><input type="text" class="b-comm" placeholder="2.">
+            <input type="text" class="b-comm" placeholder="3."><input type="text" class="b-comm" placeholder="4.">
+            <input type="text" class="b-comm" placeholder="5."><input type="text" class="b-comm" placeholder="6.">
+            <input type="text" class="b-comm" placeholder="7.">
+        </div>
+        <div class="feedback">Lösungen: Sport, Tennis, Fussball, Schwimmen, Kino, Actionfilme, Lachen/Humor.</div>
+
+        <label>3 Unterschiede:</label>
+        <input type="text" class="b-diff" placeholder="1."><input type="text" class="b-diff" placeholder="2."><input type="text" class="b-diff" placeholder="3.">
+        <div class="feedback">Lösungen: Kochen, Charakter (ruhig/lustig), Großzügig/Egoistisch.</div>
+
+        <label>2 Stärken von Thierry:</label>
+        <input type="text" class="b-fort"><input type="text" class="b-fort">
+        <div class="feedback">Lösungen: Humor, Zuhören, Kochen.</div>
+    </div>
+
+    <div class="section">
+        <div class="points-box">Punkte: <span id="p-c">0</span>/11</div>
+        <h2>C. Décris ton ami/e</h2>
+        <div class="lang-badge lang-fr">🇫🇷 Französisch</div>
+
+        <div class="task-block">
+            <label>Steckbrief:</label>
+            <input type="text" id="c1" data-k="appelle" placeholder="Il/Elle s'appelle...">
+            <input type="text" id="c2" data-k="ans" placeholder="Il/Elle a ... ans">
+            <input type="text" id="c3" data-k="depuis,connais" placeholder="Je connais depuis...">
+        </div>
+        <label>4 Stärken (Points forts):</label>
+        <input type="text" class="c-list"><input type="text" class="c-list">
+        <input type="text" class="c-list"><input type="text" class="c-list">
+        
+        <label style="margin-top:10px">4 Gemeinsamkeiten:</label>
+        <input type="text" class="c-list"><input type="text" class="c-list">
+        <input type="text" class="c-list"><input type="text" class="c-list">
+    </div>
+
+    <div class="section">
+        <div class="points-box">Punkte: <span id="p-d">0</span>/12</div>
+        <h2>D. Les activités</h2>
+        <div class="lang-badge lang-fr">🇫🇷 Französisch</div>
+        <p>Sätze mit <em>faire, jouer, aller</em> (je 2 Mal nutzen).</p>
+
+        <div class="task-block">
+            <div class="visual-row"><span class="icon">🎲</span> Moi <span class="icon">🚲</span> <input type="text" id="d1" data-k="fais"></div>
+            <div class="visual-row"><span class="icon">🎲</span> Il/Elle <span class="icon">🎹</span> <input type="text" id="d2" data-k="joue"></div>
+            <div class="visual-row"><span class="icon">🎲</span> Nous <span class="icon">🏊</span> <input type="text" id="d3" data-k="allons"></div>
+            <div class="visual-row"><span class="icon">🎲</span> Moi <span class="icon">🎮</span> <input type="text" id="d4" data-k="joue"></div>
+            <div class="visual-row"><span class="icon">🎲</span> Il/Elle <span class="icon">🎬</span> <input type="text" id="d5" data-k="va"></div>
+            <div class="visual-row"><span class="icon">🎲</span> Nous <span class="icon">⚽</span> <input type="text" id="d6" data-k="faisons"></div>
+            <div class="feedback">Benötigte Verben: fais, joue, allons, joue, va, faisons.</div>
+        </div>
+
+        <label>Freie Sätze (6 Stk):</label>
+        <input type="text" class="d-free" placeholder="Moi..."><input type="text" class="d-free" placeholder="Moi...">
+        <input type="text" class="d-free" placeholder="Il/Elle..."><input type="text" class="d-free" placeholder="Il/Elle...">
+        <input type="text" class="d-free" placeholder="Nous..."><input type="text" class="d-free" placeholder="Nous...">
+    </div>
+
+    <div class="section">
+        <div class="points-box">Punkte: <span id="p-e">0</span>/24</div>
+        <h2>E. Les adjectifs</h2>
+        <div class="lang-badge lang-fr">🇫🇷 Adjektive anpassen</div>
+
+        <div class="task-block">
+            <p>1. Form eintippen:</p>
+            a) fille <input type="text" id="e1a" data-sol="contente"> (content)<br>
+            b) chanteuses <input type="text" id="e1b" data-sol="géniales"> (génial)<br>
+            c) frères <input type="text" id="e1c" data-sol="amusants"> (amusant)<br>
+            d) mère <input type="text" id="e1d" data-sol="énervée"> (énervé)<br>
+            e) femme <input type="text" id="e1e" data-sol="originale"> (original)<br>
+            f) amis <input type="text" id="e1f" data-sol="différents"> (différent)<br>
+            g) pays <input type="text" id="e1g" data-sol="chauds"> (chaud)<br>
+            h) personnes <input type="text" id="e1h" data-sol="froides"> (froid)
+            <div class="feedback">Lösungen: contente, géniales, amusants, énervée, originale, différents, chauds, froides.</div>
+        </div>
+
+        <p>2. Drag & Drop (Endung beachten!):</p>
+        <div class="word-bank">
+            <div class="draggable" data-w="amusantes">amusantes</div>
+            <div class="draggable" data-w="content">content</div>
+            <div class="draggable" data-w="stressée">stressée</div>
+            <div class="draggable" data-w="petits">petits</div>
+            <div class="draggable" data-w="différents">différents</div>
+            <div class="draggable" data-w="court">court</div>
+            <div class="draggable" data-w="grande">grande</div>
+            <div class="draggable" data-w="géniale">géniale</div>
+        </div>
+        <div style="line-height:2;">
+            i) filles <span class="drop-zone" data-sol="amusantes">...</span><br>
+            j) Marc <span class="drop-zone" data-sol="content">...</span><br>
+            k) sœur <span class="drop-zone" data-sol="stressée">...</span><br>
+            l) frères <span class="drop-zone" data-sol="petits">...</span><br>
+            m) Nous <span class="drop-zone" data-sol="différents">...</span><br>
+            n) pause <span class="drop-zone" data-sol="court">...</span><br>
+            o) sœur <span class="drop-zone" data-sol="grande">...</span><br>
+            p) grand-mère <span class="drop-zone" data-sol="géniale">...</span>
+        </div>
+    </div>
+
+</div>
+
+<div class="check-bar">
+    <button class="check-btn" onclick="checkAll()">KORRIGIEREN & AUSWERTEN</button>
+</div>
+
+<script>
+    // Drag & Drop Handling
+    let selectedDraggable = null;
+    document.querySelectorAll('.draggable').forEach(d => {
+        d.addEventListener('click', () => {
+            document.querySelectorAll('.draggable').forEach(x => x.classList.remove('active'));
+            d.classList.add('active');
+            selectedDraggable = d;
+        });
+    });
+
+    document.querySelectorAll('.drop-zone').forEach(z => {
+        z.addEventListener('click', () => {
+            if(selectedDraggable) {
+                z.innerText = selectedDraggable.dataset.w;
+                selectedDraggable.classList.add('used');
+                selectedDraggable.classList.remove('active');
+                selectedDraggable = null;
+            } else if (z.innerText !== "...") {
+                // Reset logic simplified
+                z.innerText = "...";
+            }
+        });
+    });
+
+    // Main Correction Function
+    function checkAll() {
+        let scA = 0, scB = 0, scC = 0, scD = 0, scE = 0;
+
+        // --- SECTION A ---
+        // A1: MC
+        ['a1a','a1b','a1c','a1d'].forEach(grp => {
+            let opts = document.getElementById(grp).children;
+            let groupCorrect = 0;
+            for(let opt of opts) {
+                let isSelected = opt.classList.contains('selected');
+                let isCorrect = opt.dataset.ans === "true";
+                if(isSelected && isCorrect) groupCorrect = 1; 
+                // Einfache Logik: Wenn richtiges gewählt, gibt es Punkt.
+                // Wenn falsches gewählt, kein Abzug in diesem simplen Skript.
+            }
+            // Für a1a gibt es 3 Punkte (3 Kreuze möglich), andere je 1
+            if(grp === 'a1a') {
+                // Zähle korrekte Kreuze
+                let hits = 0;
+                for(let opt of opts) { if(opt.classList.contains('selected') && opt.dataset.ans==="true") hits++; }
+                scA += hits; 
+            } else {
+                 scA += groupCorrect;
+            }
+        });
+
+        // A2: Keywords
+        scA += checkKey('a2e', 2);
+        scA += checkKey('a2f', 2);
+        scA += checkKey('a2g', 2);
+        scA += checkKey('a2h', 2);
+        document.getElementById('p-a').innerText = Math.min(scA, 12);
+
+        // --- SECTION B ---
+        // Communs
+        let b1 = 0;
+        document.querySelectorAll('.b-comm').forEach(i => { if(i.value.length > 2) b1++; });
+        scB += Math.min(b1, 7);
+        // Diff
+        let b2 = 0;
+        document.querySelectorAll('.b-diff').forEach(i => { if(i.value.length > 2) b2++; });
+        scB += Math.min(b2, 3);
+        // Fort
+        let b3 = 0;
+        document.querySelectorAll('.b-fort').forEach(i => { if(i.value.length > 2) b3++; });
+        scB += Math.min(b3, 2);
+        document.getElementById('p-b').innerText = scB;
+
+        // --- SECTION C ---
+        scC += checkKey('c1', 1);
+        scC += checkKey('c2', 1);
+        scC += checkKey('c3', 1);
+        let cList = 0;
+        document.querySelectorAll('.c-list').forEach(i => { if(i.value.length > 2) cList++; });
+        scC += Math.min(cList, 8);
+        document.getElementById('p-c').innerText = scC;
+
+        // --- SECTION D ---
+        // D1 Verben
+        ['d1','d2','d3','d4','d5','d6'].forEach(id => scD += checkKey(id, 1));
+        // D2 Frei
+        let dFree = 0;
+        document.querySelectorAll('.d-free').forEach(i => { if(i.value.length > 4) dFree++; });
+        scD += Math.min(dFree, 6);
+        document.getElementById('p-d').innerText = scD;
+
+        // --- SECTION E ---
+        // E1
+        ['e1a','e1b','e1c','e1d','e1e','e1f','e1g','e1h'].forEach(id => {
+            let el = document.getElementById(id);
+            if(el.value.trim().toLowerCase() === el.dataset.sol) {
+                el.classList.add('input-correct');
+                scE++;
+            } else {
+                el.classList.add('input-wrong');
+            }
+        });
+        // E2 Drag
+        document.querySelectorAll('.drop-zone').forEach(z => {
+            if(z.innerText === z.dataset.sol) {
+                z.style.color = "var(--success)";
+                scE += 2; // 2 Pkt pro Lücke
+            } else {
+                z.style.color = "var(--error)";
+            }
+        });
+        document.getElementById('p-e').innerText = scE;
+
+        // Lösungen anzeigen
+        document.querySelectorAll('.feedback').forEach(f => f.style.display = 'block');
+        
+        alert("Auswertung fertig! Siehe Boxen für Details.");
+    }
+
+    function checkKey(id, maxPts) {
+        let el = document.getElementById(id);
+        if(!el) return 0;
+        let val = el.value.toLowerCase();
+        let keys = el.dataset.k ? el.dataset.k.split(',') : [];
+        let hit = false;
+        
+        // Wenn Keyword im Text vorkommt -> Richtig
+        if(keys.some(k => val.includes(k))) hit = true;
+        
+        if(hit) {
+            el.classList.add('input-correct');
+            return maxPts;
+        } else if (val.length > 0) {
+            el.classList.add('input-wrong');
+        }
+        return 0;
+    }
+</script>
+
+</body>
+</html>
